@@ -344,7 +344,7 @@ const RHY = {
   trap:    {name:'تراب / تيك توك',bpm:132,steps:16, dum:[0,10],          tak:[4,12],       hat:[2,6,10,14],         clap:[8]},
   zafla:   {name:'زفة',          bpm:124, steps:16, dum:[0,4,8,12],      tak:[2,6,10,14],  hat:[0,2,4,6,8,10,12,14], clap:[2,6,10,14]},
   darij:   {name:'مصري دارج',    bpm:108, steps:16, dum:[0,8,12],        tak:[4,6,10,14],  hat:[2,6,10,14],         clap:[12]},
-  nahouli: {name:'الناحولي',     bpm:128, steps:16, dum:[0,3,6,8,11,14], tak:[2,5,10,13],  hat:[0,2,4,6,8,10,12,14], clap:[4,12], sig:true}
+  nahouli: {name:'الناحولي',     bpm:170, steps:16, dum:[0,3,6,8,11,14], tak:[2,5,10,13],  hat:[0,2,4,6,8,10,12,14], clap:[4,12], sig:true}
 };
 
 /* ==================== الأصوات ==================== */
@@ -358,14 +358,14 @@ const VOICES = {
   strings:  {name:'سترينج',    p:[[1,1],[2,.55],[3,.36],[4,.2],[5,.12]], type:'sawtooth', atk:.2, dec:.2, sus:.88, rel:.45, vib:.14, det:11, cut:3600, rev:.4, dly:.12},
   piano:    {name:'بيانو',     p:[[1,1],[2,.5],[3,.3],[4,.18],[5,.1],[6,.06]], type:'sine', atk:.003, dec:.9, sus:.28, rel:.3, vib:0, det:2, cut:5000, rev:.26, dly:.1},
   bass:     {name:'باص',       p:[[1,1],[2,.35],[3,.12]], type:'triangle', atk:.008, dec:.18, sus:.66, rel:.14, vib:0, det:0, cut:900, rev:.1, dly:0},
-  mizmar:   {name:'زمارة بلدي',p:[[1,1],[2,.8],[3,.62],[4,.45],[5,.34],[6,.24],[7,.16],[8,.11]], type:'sawtooth', atk:.008, dec:.07, sus:.82, rel:.09, vib:.42, vibRate:6.4, vibDelay:.18, det:7, cut:7000, rev:.26, dly:.16, form:[[1350,4,11],[2900,5,9],[4300,4,6]], drive:3.0, scoop:170, octUp:.9, sub:.8, breath:.16},
+  mizmar:   {name:'زمارة بلدي',p:[[1,1],[2,.85],[3,.7],[4,.52],[5,.4],[6,.3],[7,.22],[8,.15]], type:'sawtooth', atk:.006, dec:.06, sus:.84, rel:.08, vib:.55, vibRate:8.6, vibDelay:.1, det:8, cut:9000, rev:.24, dly:.14, form:[[1750,4,12],[2800,5,12],[3600,4,10],[4600,4,7]], drive:3.1, scoop:240, octUp:1.0, sub:.7, breath:.2},
   arghul:   {name:'أرغول',     p:[[1,1],[2,.8],[3,.6],[4,.45],[5,.3]], type:'square', atk:.05, dec:.1, sus:.8, rel:.2, vib:.2, det:2, cut:3000, rev:.28, dly:.1, drone:.5},
   lead:     {name:'ليد مهرجانات',p:[[1,1],[2,.5],[3,.32],[4,.2],[5,.12]], type:'square', atk:.006, dec:.1, sus:.8, rel:.12, vib:.22, vibRate:6, det:6, cut:6800, rev:.2, dly:.28, drive:1.8, scoop:70, sub:.6}
 };
 
 /* ==================== الستات الجاهزة ==================== */
 const PRESETS = {
-  nahouli:{name:'الناحولي', maqam:'sika',  voice:'mizmar', rhythm:'nahouli', bpm:128, arp:true,  shout:true},
+  nahouli:{name:'الناحولي', maqam:'sika',  voice:'mizmar', rhythm:'nahouli', bpm:170, arp:true,  shout:true},
   mahragan:{name:'مهرجان',  maqam:'bayati',voice:'lead',   rhythm:'mahragan',bpm:122, arp:true},
   shaabi:  {name:'شعبي',    maqam:'sika',  voice:'accordion', rhythm:'baladi', bpm:104, arp:false},
   zafla:   {name:'زفة',     maqam:'hijaz', voice:'mizmar', rhythm:'zafla',   bpm:126, arp:true},
@@ -603,7 +603,7 @@ function playChord(deg,q,voice,dur,vol){
 function songMap(list){ const m={}; list.forEach(([s,d,u])=>{ m[s]={d,u:u||1}; }); return m; }
 const SONGS = {
   nahouli:{
-    name:'الناحولي', maqam:'sika', bpm:128, rhythm:'nahouli', voice:'mizmar', chords:[0,3,4,0],
+    name:'الناحولي', maqam:'sika', bpm:170, rhythm:'nahouli', voice:'mizmar', chords:[0,3,4,0], octUp:true,
     notes:[[0,3,2],[3,4,1],[5,3,1],[6,2,1],[8,4,2],[11,5,1],[12,4,1],[14,3,2],
            [16,2,2],[19,3,1],[20,4,1],[22,5,2],[24,4,2],[27,3,1],[28,2,2],[30,0,2],
            [32,5,2],[35,6,1],[36,5,1],[38,4,2],[40,3,2],[43,4,1],[44,5,1],[46,6,2],
@@ -663,7 +663,7 @@ function playStep(st,t,spb){
     if(st%16===0 && SONG.chords) S.deg=SONG.chords[bar%SONG.chords.length];
     const n=SONG.map[st];
     if(n){
-      const h=startNote(degCents(n.d), SONG.voice||S.voice, 0.95, t);
+      const h=startNote(degCents(n.d)+(SONG.octUp?1200:0), SONG.voice||S.voice, 0.95, t);
       setTimeout(()=>stopNote(h), Math.max(90,(t-AC.currentTime+ n.u*spb)*1000));
     }
   }
@@ -1154,4 +1154,4 @@ setTimeout(()=>toast('دوس على الكيبورد… أو شغّل "النا�
 document.addEventListener('pointerdown',()=>{ ensureAudio(); },{once:true});
 </script>
 </body>
-                                         </html>
+            </html>
