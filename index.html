@@ -375,7 +375,8 @@ const PRESETS = {
 /* ==================== محرك الصوت ==================== */
 let AC=null, master, comp, revSend, dlySend, analyser, mediaDest, noiseBuf;
 const S = {maqam:'rast', tonic:0, voice:'org', rhythm:'maqsum', bpm:100, oct:0,
-           auto:true, arp:false, deg:0, qual:'maj', vol:.9, rev:.3, secret:false, notes:0};
+           auto:true, arp:false, deg:0, qual:'maj', vol:.9, rev:.3, secret:false, notes:0,
+           bend:0, mod:0};
 const HELD = new Map();      // pointerId -> handle
 const LIVE = new Set();      // كل الأصوات الشغالة
 const KEYDATA = [];
@@ -438,7 +439,7 @@ function startNote(cents, vname, vel, when){
   v.p.forEach(([m,a],i)=>{
     const o=AC.createOscillator(); o.type=v.type; o.frequency.value=f*m;
     const dt = v.det? (i%2? v.det : -v.det)*(1+i*0.15) : 0;
-    o.detune.value = dt + S.bend; dets.push(dt);
+    o.detune.value = dt + (S.bend||0); dets.push(dt);
     const g=AC.createGain(); g.gain.value=a*0.3;
     o.connect(g); g.connect(filt); o.start(t); oscs.push(o);
   });
@@ -446,7 +447,7 @@ function startNote(cents, vname, vel, when){
     const g=AC.createGain(); g.gain.value=0.1; o.connect(g); g.connect(filt); o.start(t); oscs.push(o); }
   let lfo=null, lfoG=null, nz=null, nzG=null, tremL=null, tremG=null;
   if(v.vib>0){ lfo=AC.createOscillator(); lfo.type='sine'; lfo.frequency.value=5.2;
-    lfoG=AC.createGain(); lfoG.gain.value = 100*v.vib*(0.5+S.mod);
+    lfoG=AC.createGain(); lfoG.gain.value = 100*v.vib*(0.5+(S.mod||0));
     lfo.connect(lfoG); oscs.forEach(o=>lfoG.connect(o.detune)); lfo.start(t); }
   if(v.trem){ tremL=AC.createOscillator(); tremL.type='sine'; tremL.frequency.value=v.trem;
     tremG=AC.createGain(); tremG.gain.value=v.tremD/2; tremL.connect(tremG); tremG.connect(trem.gain); tremL.start(t); }
