@@ -648,7 +648,7 @@ function playStep(st,t,spb){
   }
   if(S.auto){
     if(isDum){ const h=startNote(degCents(S.deg)-1200,'bass',0.95,t); setTimeout(()=>stopNote(h), Math.max(200,(t-AC.currentTime)*1000+320)); }
-    if(isTak){ playChord(S.deg,S.qual,S.voice,Math.max(120,spb*220),0.5); }
+    if(isTak){ playChord(S.deg,S.qual,S.voice,Math.max(0.12,spb*2),0.5); }
     if(S.arp && st%2===0){ const cs=chordCents(S.deg,S.qual); const c=cs[(st/2)%cs.length]+1200;
       const h=startNote(c,'org',0.5); setTimeout(()=>stopNote(h), 160); }
   }
@@ -846,7 +846,7 @@ function bindKeys(){
 
 /* ---------- أوراق الإعداد ---------- */
 const sheet=$('#sheet'), scrim=$('#scrim');
-function openSheet(title,html){ $('#sheetTitle').textContent=title; $('#sheetBody').innerHTML=html; sheet.classList.add('on'); scrim.classList.add('on'); }
+function openSheet(title,html){ $('#sheetTitle').textContent=title; $('#sheetBody').innerHTML=html; sheet.classList.add('on'); scrim.classList.add('on'); $('#sheetBody').scrollTop=0; }
 function closeSheet(){ sheet.classList.remove('on'); scrim.classList.remove('on'); }
 function lawHTML(){
   const m=MAQAMAT[S.maqam];
@@ -859,7 +859,7 @@ function lawHTML(){
    '<p>الدرجات اللي على الكيبورد دلوقتي هي دي بالظبط — الأبيض للدرجات الأساسية، والأسود للنغمات اللي بينها، واللي عليه ½ ده ربع تون.</p></div>';
 }
 function openMaqamat(){
-  let t='<div class="sec-t">اختار المقام</div><div class="grid g3">';
+  let t=lawHTML()+'<div class="sec-t">اختار المقام</div><div class="grid g3">';
   Object.keys(MAQAMAT).forEach(k=>{
     t+='<button class="tile'+(k===S.maqam?' on':'')+'" data-maqam="'+k+'"><b>'+MAQAMAT[k].name+'</b><small>'+noteName(MAQAMAT[k].c[0])+'</small></button>';
   });
@@ -867,7 +867,7 @@ function openMaqamat(){
   ['دو','ري♭','ري','مي♭','مي','فا','فا♯','صول','لا♭','لا','سي♭','سي'].forEach((n,i)=>{
     t+='<button class="tile'+(i===S.tonic?' on':'')+'" data-tonic="'+i+'"><b>'+n+'</b></button>';
   });
-  t+='</div>'+lawHTML();
+  t+='</div>';
   openSheet('المقامات وقانونها',t);
 }
 function openRhythms(){
@@ -1093,6 +1093,7 @@ function bindWheel(el,kind){
 
 /* ---------- عدّاد المستوى ---------- */
 function meterLoop(){
+  if(AC && LIVE.size){ const now=AC.currentTime; LIVE.forEach(h=>{ if(h.t < now-6) stopNote(h); }); }
   if(analyser){
     const a=new Uint8Array(analyser.frequencyBinCount); analyser.getByteTimeDomainData(a);
     let m=0; for(let i=0;i<a.length;i++){ m=Math.max(m,Math.abs(a[i]-128)/128); }
